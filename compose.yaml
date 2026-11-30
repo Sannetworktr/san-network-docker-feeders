@@ -1,0 +1,42 @@
+services:
+  san-adsb:
+    build: .
+    image: san-network-feeder-bridge:1.0
+    command: ["--service", "adsb", "--source-url", "${ULTRAFEEDER_URL:-http://ultrafeeder/data/aircraft.json}"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    secrets:
+      - source: san_adsb_key
+        target: san_key
+    networks: [receivers]
+    profiles: [adsb]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  san-ais:
+    build: .
+    image: san-network-feeder-bridge:1.0
+    command: ["--service", "ais"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    secrets:
+      - source: san_ais_key
+        target: san_key
+    networks: [receivers]
+    profiles: [ais]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+networks:
+  receivers:
+    external: true
+    name: ${RECEIVER_NETWORK:?Set RECEIVER_NETWORK in .env to your existing decoder network}
+secrets:
+  san_adsb_key:
+    file: ./secrets/adsb.key
+  san_ais_key:
+    file: ./secrets/ais.key

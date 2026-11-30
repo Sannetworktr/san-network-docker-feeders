@@ -1,0 +1,7 @@
+secrets
+.env
+.git
+tests
+__pycache__
+
+test_bridge.py
